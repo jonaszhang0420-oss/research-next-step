@@ -1,0 +1,4 @@
+interface:
+  display_name: "科研下一步"
+  short_description: "陪科研新手拆课题、读文献、准备组会，也能逐步帮你选出科研提示词"
+  default_prompt: "用 $research-next-step 带我从导师给的题目开始，找到第一批该读的资料和今天能完成的一步。"
