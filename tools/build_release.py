@@ -8,6 +8,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL_NAME = "research-next-step"
+# Include only the guides shipped with the skill. Other notes stay local.
+GUIDES = ("reading.md", "first-study.md", "meeting.md", "writing.md", "prompt-builder.md")
 
 
 def archive(path, files):
@@ -41,9 +43,8 @@ def main():
     parser.add_argument("output", type=Path, help="Output directory for release assets")
     out = parser.parse_args().output.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    reference_paths = sorted((ROOT / "references").glob("*.md"))
     paths = [Path("SKILL.md"), Path("THIRD-PARTY-NOTICES.md"), Path("scripts/crossref.py")]
-    paths.extend(p.relative_to(ROOT) for p in reference_paths)
+    paths.extend(Path("references") / name for name in GUIDES)
     native = {f"{SKILL_NAME}/{p.as_posix()}": source(p).encode() for p in paths}
     claude_zip = out / f"{SKILL_NAME}-claude.zip"
     archive(claude_zip, native)
@@ -68,7 +69,7 @@ def main():
         if key in ("chatgpt", "gemini", "kimi"):
             frontmatter = (
                 f"---\nname: {SKILL_NAME}\n"
-                "description: 帮助进组新生拆课题、核实文献、准备组会和论文，"
+                "description: 帮助进组新生拆课题、根据论文找科学博客、核实文献、准备组会和论文，"
                 "或通过分步选择生成科研提示词。\n---\n\n"
             )
             web_zip = out / f"{SKILL_NAME}-{key}.zip"
